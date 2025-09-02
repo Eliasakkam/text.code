@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>Text ↔ Code</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      overflow: hidden;
+      font-family: "Courier New", monospace;
+      color: #00ff00;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: black;
+      z-index: -1;
+    }
+
+    .container {
+      text-align: center;
+      background: rgba(0, 0, 0, 0.7);
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 0 20px #00ff00;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+      color: #00ff00;
+      text-shadow: 0 0 10px #00ff00;
+    }
+
+    input, button {
+      padding: 12px;
+      margin: 8px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+    }
+
+    input {
+      width: 250px;
+      text-align: center;
+    }
+
+    button {
+      background: #00ff00;
+      color: black;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: black;
+      color: #00ff00;
+      box-shadow: 0 0 10px #00ff00;
+    }
+
+    #result {
+      margin-top: 20px;
+      font-size: 22px;
+      font-weight: bold;
+      color: #00ff00;
+      text-shadow: 0 0 10px #00ff00;
+      min-height: 30px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="matrix"></canvas>
+  <div class="container">
+    <h2>🔡 تحويل بين الكلمة والأرقام</h2>
+    
+    <div>
+      <input type="text" id="word" placeholder="اكتب الكلمة هنا">
+      <button onclick="wordToNumbers()">كلمة → أرقام</button>
+    </div>
+    
+    <div>
+      <input type="text" id="numbers" placeholder="اكتب الأرقام (مثال: 19.1.20)">
+      <button onclick="numbersToWord()">أرقام → كلمة</button>
+    </div>
+    
+    <div id="result"></div>
+  </div>
+
+  <script>
+    // Matrix background
+    const canvas = document.getElementById("matrix");
+    const ctx = canvas.getContext("2d");
+    canvas.height = window.innerHeight;
+    canvas.width = window.innerWidth;
+
+    const letters = "01";
+    const fontSize = 16;
+    const columns = canvas.width / fontSize;
+
+    let drops = [];
+    for (let x = 0; x < columns; x++) {
+      drops[x] = 1;
+    }
+
+    function draw() {
+      ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#00ff00";
+      ctx.font = fontSize + "px monospace";
+
+      for (let i = 0; i < drops.length; i++) {
+        let text = letters[Math.floor(Math.random() * letters.length)];
+        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+        drops[i]++;
+      }
+    }
+
+    setInterval(draw, 33);
+
+    // Typewriter effect
+    function typeWriterEffect(text) {
+      let resultDiv = document.getElementById("result");
+      resultDiv.innerText = "";
+      let i = 0;
+      let interval = setInterval(() => {
+        resultDiv.innerText += text.charAt(i);
+        i++;
+        if (i >= text.length) {
+          clearInterval(interval);
+        }
+      }, 100); // سرعة الكتابة (كل 100ms حرف)
+    }
+
+    // Word → Numbers
+    function wordToNumbers() {
+      let word = document.getElementById("word").value.toUpperCase();
+      let result = [];
+      for (let i = 0; i < word.length; i++) {
+        let code = word.charCodeAt(i) - 64;
+        if (code >= 1 && code <= 26) {
+          result.push(code);
+        }
+      }
+      typeWriterEffect(result.join("."));
+    }
+
+    // Numbers → Word
+    function numbersToWord() {
+      let nums = document.getElementById("numbers").value.split(".");
+      let result = "";
+      for (let i = 0; i < nums.length; i++) {
+        let n = parseInt(nums[i]);
+        if (n >= 1 && n <= 26) {
+          result += String.fromCharCode(n + 64);
+        }
+      }
+      typeWriterEffect(result);
+    }
+  </script>
+</body>
+</html>
